@@ -28,9 +28,11 @@
 name: Build
 
 on:
+  # 自定义功能都在 custom 分支，main 只跟随上游，因此出包只针对 custom；
+  # 想验证上游原版能否编过时，用 Actions 页面的 workflow_dispatch 手动跑 main
   push:
     branches:
-      - main
+      - custom
     # 纯文档改动不必重新出包
     paths-ignore:
       - '**/*.md'
