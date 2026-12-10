@@ -17,6 +17,7 @@ import com.luckyzyx.luckytool.hook.statusbar.StatusBarNotify
 import com.luckyzyx.luckytool.hook.statusbar.StatusBarSilder
 import com.luckyzyx.luckytool.hook.statusbar.StatusBarTile
 import com.luckyzyx.luckytool.hook.statusbar.StatusBarUI
+import com.luckyzyx.luckytool.hook.utils.loadHookerSafely
 import com.luckyzyx.luckytool.utils.ModulePrefs
 import com.luckyzyx.luckytool.utils.getOSVersionCode
 import org.luckypray.dexkit.DexKitBridge
@@ -26,55 +27,55 @@ class HookSystemUIStatusBar(val dexKitBridge: DexKitBridge) : YukiBaseHooker() {
         val osCode = getOSVersionCode
 
         //状态栏
-        loadHooker(StatusBarUI)
+        loadHookerSafely { loadHooker(StatusBarUI) }
 
         //状态栏时钟
-        loadHooker(StatusBarClock())
+        loadHookerSafely { loadHooker(StatusBarClock()) }
 
         //状态栏网速
-        loadHooker(StatusBarNetWorkSpeed)
+        loadHookerSafely { loadHooker(StatusBarNetWorkSpeed) }
 
         //状态栏通知
-        loadHooker(StatusBarNotify)
+        loadHookerSafely { loadHooker(StatusBarNotify) }
 
         //状态栏通知限制
-        loadHooker(StatusBarNotifiyLimit)
+        loadHookerSafely { loadHooker(StatusBarNotifiyLimit) }
 
         //状态栏图标
-        loadHooker(StatusBarIcon)
+        loadHookerSafely { loadHooker(StatusBarIcon) }
 
         //状态栏图标位置排序（始终加载：运行期由 dataChannel 推送新顺序）
-        loadHooker(StatusBarIconOrder)
+        loadHookerSafely { loadHooker(StatusBarIconOrder) }
 
         //通知行内图标跟随桌面图标包（始终加载：运行期由 dataChannel 推送开关）
-        loadHooker(NotificationIconPack)
+        loadHookerSafely { loadHooker(NotificationIconPack) }
 
         //状态栏控制中心
-        loadHooker(StatusBarControlCenter)
+        loadHookerSafely { loadHooker(StatusBarControlCenter) }
 
         //状态栏磁贴
-        loadHooker(StatusBarTile(dexKitBridge))
+        loadHookerSafely { loadHooker(StatusBarTile(dexKitBridge)) }
 
         //状态栏滑动条
-        loadHooker(StatusBarSilder)
+        loadHookerSafely { loadHooker(StatusBarSilder) }
 
         //状态栏布局
-        loadHooker(StatusBarLayout)
+        loadHookerSafely { loadHooker(StatusBarLayout) }
 
         //状态栏电池
-        loadHooker(StatusBarBattery)
+        loadHookerSafely { loadHooker(StatusBarBattery) }
 
         //自定义音乐流体云白名单
         if (osCode >= 33) {
             if (preferences(ModulePrefs).getBoolean("custom_music_fluid_cloud_whitelist", false)) {
-                loadHooker(CustomMusicFluidCloudWhitelist)
+                loadHookerSafely { loadHooker(CustomMusicFluidCloudWhitelist) }
             }
             if (preferences(ModulePrefs).getBoolean("disable_media_music_fluid_cloud_blacklist", false)) {
-                if (osCode >= 35) loadHooker(DisableMediaMusicFluidCloudBlacklist)
+                if (osCode >= 35) loadHookerSafely { loadHooker(DisableMediaMusicFluidCloudBlacklist) }
             }
             //通知面板显示音乐卡片（仅在 ColorOS 17 上测试 / only tested on ColorOS 17）
             if (preferences(ModulePrefs).getBoolean("show_media_card_in_notification_panel", false)) {
-                if (osCode >= 40) loadHooker(ShowMediaCardInNotificationPanel)
+                if (osCode >= 40) loadHookerSafely { loadHooker(ShowMediaCardInNotificationPanel) }
             }
         }
 

@@ -3,6 +3,7 @@ package com.luckyzyx.luckytool.hook.hookers
 import com.highcapable.yukihookapi.hook.entity.YukiBaseHooker
 import com.luckyzyx.luckytool.hook.scopes.systemui.HookSystemUIFeature
 import com.luckyzyx.luckytool.hook.scopes.systemui.RemoveAutoEnterSuperPowerSave
+import com.luckyzyx.luckytool.hook.utils.loadHookerSafely
 import com.luckyzyx.luckytool.utils.DexkitUtils
 
 object HookSystemUI : YukiBaseHooker() {
@@ -10,32 +11,32 @@ object HookSystemUI : YukiBaseHooker() {
 
         DexkitUtils.create(appInfo.sourceDir) { dexKitBridge ->
             //系统界面Feature
-            loadHooker(HookSystemUIFeature(dexKitBridge))
+            loadHookerSafely { loadHooker(HookSystemUIFeature(dexKitBridge)) }
 
             //状态栏功能
-            loadHooker(HookSystemUIStatusBar(dexKitBridge))
+            loadHookerSafely { loadHooker(HookSystemUIStatusBar(dexKitBridge)) }
 
             //移除强制进入超级省电模式
-            loadHooker(RemoveAutoEnterSuperPowerSave(dexKitBridge))
+            loadHookerSafely { loadHooker(RemoveAutoEnterSuperPowerSave(dexKitBridge)) }
             
             //全面屏手势相关
-            loadHooker(HookSystemUIGesture(dexKitBridge))
+            loadHookerSafely { loadHooker(HookSystemUIGesture(dexKitBridge)) }
         }
 
         //锁屏
-        loadHooker(HookSystemUILockScreen)
+        loadHookerSafely { loadHooker(HookSystemUILockScreen) }
 
         //对话框相关
-        loadHooker(HookSystemUIDialog)
+        loadHookerSafely { loadHooker(HookSystemUIDialog) }
 
         //指纹相关
-        loadHooker(HookSystemUIFingerPrint)
+        loadHookerSafely { loadHooker(HookSystemUIFingerPrint) }
 
         //杂项
-        loadHooker(HookSystemUiMiscellaneous)
+        loadHookerSafely { loadHooker(HookSystemUiMiscellaneous) }
 
         //自启
-        loadHooker(HookSystemUIAutoStart)
+        loadHookerSafely { loadHooker(HookSystemUIAutoStart) }
 
     }
 }

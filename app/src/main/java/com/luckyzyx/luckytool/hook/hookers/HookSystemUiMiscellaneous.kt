@@ -5,6 +5,7 @@ import com.luckyzyx.luckytool.hook.scopes.systemui.DisableSysUIOTGAutoOff
 import com.luckyzyx.luckytool.hook.scopes.systemui.RemovePowerMenuSOSButton
 import com.luckyzyx.luckytool.hook.scopes.systemui.ShowChargingRipple
 import com.luckyzyx.luckytool.hook.scopes.systemui.ShowManualLockButtonPowerMenu
+import com.luckyzyx.luckytool.hook.utils.loadHookerSafely
 import com.luckyzyx.luckytool.utils.A12
 import com.luckyzyx.luckytool.utils.A13
 import com.luckyzyx.luckytool.utils.A14
@@ -18,19 +19,19 @@ object HookSystemUiMiscellaneous : YukiBaseHooker() {
 
         //充电纹波
         if (preferences(ModulePrefs).getBoolean("show_charging_ripple", false)) {
-            if (SDK >= A12) loadHooker(ShowChargingRipple)
+            if (SDK >= A12) loadHookerSafely { loadHooker(ShowChargingRipple) }
         }
         //禁用OTG自动关闭
         if (preferences(ModulePrefs).getBoolean("disable_otg_auto_off", false)) {
-            if (osCode < 30) loadHooker(DisableSysUIOTGAutoOff)
+            if (osCode < 30) loadHookerSafely { loadHooker(DisableSysUIOTGAutoOff) }
         }
         //电源菜单显示手动锁定按钮
         if (preferences(ModulePrefs).getBoolean("show_manual_lock_button_power_menu", false)) {
-            if (SDK >= A14) loadHooker(ShowManualLockButtonPowerMenu)
+            if (SDK >= A14) loadHookerSafely { loadHooker(ShowManualLockButtonPowerMenu) }
         }
         //移除电源菜单SOS按钮
         if (preferences(ModulePrefs).getBoolean("remove_power_menu_sos_button", false)) {
-            if (SDK >= A13) loadHooker(RemovePowerMenuSOSButton)
+            if (SDK >= A13) loadHookerSafely { loadHooker(RemovePowerMenuSOSButton) }
         }
     }
 }

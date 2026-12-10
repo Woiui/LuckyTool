@@ -16,6 +16,7 @@ import com.luckyzyx.luckytool.hook.scopes.systemui.RemoveAodMusicWhitelist
 import com.luckyzyx.luckytool.hook.scopes.systemui.RemoveLockScreenBottomSOSButton
 import com.luckyzyx.luckytool.hook.scopes.systemui.RemoveLockScreenCloseNotificationButton
 import com.luckyzyx.luckytool.hook.scopes.systemui.RemoveTopLockScreenIcon
+import com.luckyzyx.luckytool.hook.utils.loadHookerSafely
 import com.luckyzyx.luckytool.utils.A13
 import com.luckyzyx.luckytool.utils.A16
 import com.luckyzyx.luckytool.utils.ModulePrefs
@@ -27,59 +28,59 @@ object HookSystemUILockScreen : YukiBaseHooker() {
         val osCode = getOSVersionCode
 
         //锁屏时钟
-        loadHooker(LockScreenClock)
+        loadHookerSafely { loadHooker(LockScreenClock) }
 
         //锁屏时钟组件样式
-        loadHooker(LockScreenComponentStyle)
+        loadHookerSafely { loadHooker(LockScreenComponentStyle) }
 
         //锁屏充电组件
-        loadHooker(LockScreenChargingComponent)
+        loadHookerSafely { loadHooker(LockScreenChargingComponent) }
 
         //锁屏底部按钮
-        loadHooker(LockScreenBottomButton)
+        loadHookerSafely { loadHooker(LockScreenBottomButton) }
 
         //锁屏状态栏运营商
-        loadHooker(LockScreenCarriers)
+        loadHookerSafely { loadHooker(LockScreenCarriers) }
 
         //隐藏锁屏状态栏显示
         if (preferences(ModulePrefs).getBoolean("hide_lock_screen_status_bar_display", false)) {
-            loadHooker(HideLockScreenStatusBarDisplay)
+            loadHookerSafely { loadHooker(HideLockScreenStatusBarDisplay) }
         }
         //隐藏全景息屏状态栏
         if (preferences(ModulePrefs).getBoolean("hide_panoramic_aod_status_bar", false)) {
-            if (osCode >= 37) loadHooker(HidePanoramicAodStatusBar)
+            if (osCode >= 37) loadHookerSafely { loadHooker(HidePanoramicAodStatusBar) }
         }
         //移除SOS紧急联络按钮
         if (preferences(ModulePrefs).getBoolean("remove_lock_screen_bottom_sos_button", false)) {
-            if (SDK >= A13) loadHooker(RemoveLockScreenBottomSOSButton)
+            if (SDK >= A13) loadHookerSafely { loadHooker(RemoveLockScreenBottomSOSButton) }
         }
         //移除锁屏顶部图标
         if (preferences(ModulePrefs).getBoolean("remove_top_lock_screen_icon", false)) {
-            loadHooker(RemoveTopLockScreenIcon)
+            loadHookerSafely { loadHooker(RemoveTopLockScreenIcon) }
         }
         //移除锁屏关闭通知按钮
         if (preferences(ModulePrefs).getBoolean("remove_lock_screen_close_notification_button", false)) {
-            if (osCode < 33) loadHooker(RemoveLockScreenCloseNotificationButton)
+            if (osCode < 33) loadHookerSafely { loadHooker(RemoveLockScreenCloseNotificationButton) }
         }
         //移除息屏音乐白名单
         if (preferences(ModulePrefs).getBoolean("remove_aod_music_whitelist", false)) {
-            if (SDK >= A13) loadHooker(RemoveAodMusicWhitelist)
+            if (SDK >= A13) loadHookerSafely { loadHooker(RemoveAodMusicWhitelist) }
         }
         //强制启用息屏音乐支持
         if (preferences(ModulePrefs).getBoolean("force_enable_screen_off_music_support", false)) {
-            if (osCode in 26..33) loadHooker(ForceEnableScreenOffMusicSupport)
+            if (osCode in 26..33) loadHookerSafely { loadHooker(ForceEnableScreenOffMusicSupport) }
         }
         //锁屏保留已查看的通知
         if (preferences(ModulePrefs).getBoolean("keep_seen_lock_screen_notifications", false)) {
-            if (SDK >= A16) loadHooker(KeepSeenLockScreenNotifications)
+            if (SDK >= A16) loadHookerSafely { loadHooker(KeepSeenLockScreenNotifications) }
         }
         //通知自动唤醒面部解锁
         if (preferences(ModulePrefs).getBoolean("auto_wake_up_face_unlock_notification", false)) {
-            loadHooker(AutoWakeUpFaceUnlockNotification)
+            loadHookerSafely { loadHooker(AutoWakeUpFaceUnlockNotification) }
         }
         //锁屏第三方小组件
         if (preferences(ModulePrefs).getBoolean("lock_screen_third_party_widgets", false)) {
-            if (osCode >= 35) loadHooker(LockScreenThirdPartyWidgets)
+            if (osCode >= 35) loadHookerSafely { loadHooker(LockScreenThirdPartyWidgets) }
         }
     }
 }
