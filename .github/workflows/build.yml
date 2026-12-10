@@ -9,6 +9,9 @@
 #   TELEGRAM_BOT_TOKEN         @BotFather 那里拿到的机器人 token
 #   TELEGRAM_CHAT_ID           目标群组 id（群组是负数，形如 -1001234567890）
 #
+# 没配任何 secrets 也照样能跑：SIGNING_KEY_STORE_BASE64 为空时用本次构建临时生成的密钥，
+# TELEGRAM_* 为空时跳过推送，APK 停在本次运行的 Artifacts 里，适合只验证能不能编过。
+#
 # 构建号：app/version.properties 的 versionCode 是本地编译计数器，CI 里的构建号是
 #   文件里的 versionCode + GitHub run_number，这样既接着同一条增长线，又不会撞号；
 # 预置方式见 Set build number 一步，临时改动只存在于 runner，不回写仓库。
@@ -134,13 +137,25 @@ jobs:
           SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
         run: |
           set -euo pipefail
+          mkdir -p keystore
+          # 没有正式签名材料时（例如新 fork、或只想验证能否编译）退化成一次性密钥：
+          # 产物能装、能跑，但签名和正式包不同，覆盖安装前必须先卸载
+          if [ -z "${SIGNING_KEY_STORE_BASE64}" ]; then
+            echo "::notice::没有 SIGNING_KEY_STORE_BASE64，改用本次构建临时生成的签名密钥"
+            keytool -genkeypair -keystore keystore/luckyzyx.jks -storetype PKCS12 \
+              -alias luckyzyx -keyalg RSA -keysize 2048 -validity 10950 \
+              -storepass luckytool -keypass luckytool -dname "CN=LuckyTool Ephemeral" > /dev/null 2>&1
+            printf 'storePassword=luckytool\nkeyPassword=luckytool\nkeyAlias=luckyzyx\nstoreFile=../keystore/luckyzyx.jks\n' \
+              > keystore/keystore.properties
+            echo "签名密钥库就绪（临时密钥，仅供编译验证）"
+            exit 0
+          fi
           for name in SIGNING_KEY_STORE_BASE64 SIGNING_STORE_PASSWORD SIGNING_KEY_ALIAS SIGNING_KEY_PASSWORD; do
             if [ -z "${!name}" ]; then
               echo "::error::缺少 secret ${name}"
               exit 1
             fi
           done
-          mkdir -p keystore
           printf '%s' "${SIGNING_KEY_STORE_BASE64}" | base64 -d > keystore/luckyzyx.jks
           # 密码里出现 \ = : 这类字符时 properties 解析会出错，secret 请只放纯密码
           printf 'storePassword=%s\nkeyPassword=%s\nkeyAlias=%s\nstoreFile=../keystore/luckyzyx.jks\n' \
@@ -240,8 +255,8 @@ jobs:
         run: |
           set -euo pipefail
           if [ -z "${TG_BOT_TOKEN}" ] || [ -z "${TG_CHAT_ID}" ]; then
-            echo "::error::缺少 TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID"
-            exit 1
+            echo "::notice::没有 TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID，跳过 TG 推送（APK 仍在本次运行的 Artifacts 里）"
+            exit 0
           fi
           # 机器人单文件上传上限 50 MB，超了别等接口报错
           check_size() {
