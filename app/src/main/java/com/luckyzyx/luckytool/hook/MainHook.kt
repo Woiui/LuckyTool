@@ -70,6 +70,7 @@ import com.luckyzyx.luckytool.hook.scopes.otherapp.HookADM
 import com.luckyzyx.luckytool.hook.scopes.otherapp.HookAlphaBackupPro
 import com.luckyzyx.luckytool.hook.scopes.otherapp.HookFakeGpsJoyStick
 import com.luckyzyx.luckytool.hook.scopes.otherapp.HookKsWeb
+import com.luckyzyx.luckytool.hook.scopes.otherapp.HookMicrosoftDeviceIntegration
 import java.io.File
 
 @YukiHookLibXposedEntry(
@@ -154,6 +155,7 @@ import java.io.File
         "com.dv.adm",
         "com.ruet_cse_1503050.ragib.appbackup.pro",
         "com.theappninjas.fakegpsjoystick",
+        "com.microsoft.deviceintegrationservice",
     ],
 )
 class MainHook : YukiHookXposedModule {
@@ -371,6 +373,9 @@ class MainHook : YukiHookXposedModule {
         loadApp("com.ruet_cse_1503050.ragib.appbackup.pro", HookAlphaBackupPro)
         loadApp("ru.kslabs.ksweb", HookKsWeb)
         loadApp("com.dv.adm", HookADM)
+
+        //连接至 Windows（录制或投放内容授权框由它自己弹）
+        loadApp("com.microsoft.deviceintegrationservice", HookMicrosoftDeviceIntegration)
     }
 
 }
