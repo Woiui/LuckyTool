@@ -33,9 +33,9 @@ class RemoveNotificationPinNumberLimit(val dexKitBridge: DexKitBridge) : YukiBas
 
     override fun onHook() {
         //上限只在监听器里被读取：context.getResources().getInteger(notification_top_max_num)
+        //C17 起监听器改成静态 lambda，控制器从参数传入，形参数量不再固定，因此只认「返回布尔 + 调 getInteger」
         val listeners = dexKitBridge.findMethod {
             matcher {
-                paramCount(2)
                 returnType(classOf<Boolean>())
                 addInvoke {
                     name = "getInteger"
@@ -82,18 +82,23 @@ class RemoveNotificationPinNumberLimit(val dexKitBridge: DexKitBridge) : YukiBas
                 listener.className.toClass().resolve().apply {
                     firstMethod { name = listener.methodName }.intercept {
                         val committed = runCatching {
-                            val enabled = arg(1) as? Boolean ?: return@runCatching false
-                            val changeListener = instanceOrNull ?: return@runCatching false
-                            //监听器只持有选择器和一个控制器，绑的不是置顶控制器就保持原实现
-                            val controller = changeListener.asResolver().firstField { type = Any::class }
-                                .of(changeListener).get<Any>() ?: return@runCatching false
-                            if (controller.javaClass.name !in controllerNames) return@runCatching false
-                            //提交方法声明在控制器的基类上
+                            //新值永远是最后一个参数：旧实现是 (Preference, Object)，C17 起前面多了控制器
+                            val enabled = args.lastOrNull() as? Boolean ?: return@runCatching false
+                            //控制器旧实现由监听器字段持有，C17 起直接作为参数传入；绑的不是置顶控制器就保持原实现
+                            val controller = args.firstOrNull { it != null && it.javaClass.name in controllerNames }
+                                ?: instanceOrNull?.let { changeListener ->
+                                    runCatching {
+                                        //asResolver() 已把监听器绑进解析器，成员解析器继承它，再 of(changeListener) 会抛「实例只能设置一次」
+                                        changeListener.asResolver().firstField { type = Any::class }.get<Any>()
+                                    }.getOrNull()
+                                }?.takeIf { it.javaClass.name in controllerNames }
+                                ?: return@runCatching false
+                            //提交方法声明在控制器的基类上；实例同样由 asResolver() 绑定，不再 of(controller)
                             controller.asResolver().firstMethod {
                                 name = writerName
                                 parameters(Boolean::class)
                                 superclass()
-                            }.of(controller).invoke(enabled)
+                            }.invoke(enabled)
                             true
                         }.getOrDefault(false)
                         //状态已提交，跳过数量比较
