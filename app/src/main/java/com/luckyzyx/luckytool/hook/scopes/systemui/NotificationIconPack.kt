@@ -65,10 +65,13 @@ object NotificationIconPack : YukiBaseHooker() {
 
     /** 取该行通知所属应用在图标包里的图标，取不到返回 null */
     private fun themedIcon(provider: Any): Any? {
-        val context = provider.asResolver().firstFieldOrNull { type = contextClass }
-            ?.of(provider)?.get<Context>() ?: return null
-        val sbn = provider.asResolver().firstFieldOrNull { type = sbnClass }
-            ?.of(provider)?.get<Any>() ?: return null
+        //asResolver() 已把这一行实例绑进解析器，成员解析器会继承它；
+        //再 of(provider) 会命中「实例只能设置一次」并抛 IllegalStateException，每次回调都失效
+        val resolver = provider.asResolver()
+        val context = resolver.firstFieldOrNull { type = contextClass }
+            ?.get<Context>() ?: return null
+        val sbn = resolver.firstFieldOrNull { type = sbnClass }
+            ?.get<Any>() ?: return null
         val pkg = sbn.asResolver().firstMethod { name = "getPackageName"; emptyParameters() }
             .invoke<String>() ?: return null
         return IconPackResolver.iconFor(context, pkg)
