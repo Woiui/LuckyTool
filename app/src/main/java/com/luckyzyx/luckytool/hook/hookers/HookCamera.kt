@@ -23,6 +23,15 @@ object HookCamera : YukiBaseHooker() {
     override fun onHook() {
         val osCode = getOSVersionCode
 
+        //相机能力解锁：不依赖宿主版本信息，必须放在版本校验之前，
+        //否则从未在设置页登记过版本号的宿主会让整段 hooker 提前返回
+        val cameraUnlockProps = CameraUnlockCatalog.resolve { key ->
+            preferences(ModulePrefs).getBoolean(key, false)
+        }
+        if (cameraUnlockProps.isNotEmpty()) {
+            loadHooker(CameraConfigUnlock(cameraUnlockProps))
+        }
+
         val appVer = preferences(ModulePrefs).getAppVerInfo(packageName)
         if (appVer?.versionCommit.isNullOrBlank()) return
 
@@ -60,14 +69,6 @@ object HookCamera : YukiBaseHooker() {
         //移除滤镜机型限制
         if (preferences(ModulePrefs).getBoolean("remove_filter_model_limit", false)) {
             if (osCode >= 34) loadHooker(RemoveFilterModelLimit)
-        }
-
-        //相机能力解锁：仅当至少有一个开关打开时才装载，全关不产生任何 hook
-        val cameraUnlockProps = CameraUnlockCatalog.resolve { key ->
-            preferences(ModulePrefs).getBoolean(key, false)
-        }
-        if (cameraUnlockProps.isNotEmpty()) {
-            loadHooker(CameraConfigUnlock(cameraUnlockProps))
         }
 
     }
