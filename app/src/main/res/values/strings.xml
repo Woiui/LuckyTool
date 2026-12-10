@@ -954,6 +954,8 @@
     <string name="enable_camera_night_zoom_30x">Enable 30x zoom for night scenes</string>
     <string name="enable_video_capture_roulette_zoom">Enable video capture roulette zoom</string>
     <string name="remove_camera_flash_limit">Remove restrictions on the use of the flash</string>
+    <string name="enable_tilt_shift_mode">Enable tilt-shift mode</string>
+    <string name="enable_tilt_shift_mode_summary">Unlocks the tilt-shift mode that ships hidden. The capture fix is done by this module; the camera config comes from the omnicam_rmx3888 KernelSU module.</string>
     
     <string name="CameraWaterMark">WaterMark</string>
     <string name="remove_watermark_word_limit">Remove character limit for custom watermarks</string>

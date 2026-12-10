@@ -12,7 +12,9 @@ import com.luckyzyx.luckytool.hook.scopes.camera.HookCameraConfig
 import com.luckyzyx.luckytool.hook.scopes.camera.RemoveCameraFlashLimit
 import com.luckyzyx.luckytool.hook.scopes.camera.RemoveFilterModelLimit
 import com.luckyzyx.luckytool.hook.scopes.camera.RemoveWatermarkWordLimit
+import com.luckyzyx.luckytool.hook.scopes.camera.TiltShiftCapture
 import com.luckyzyx.luckytool.hook.utils.getAppVerInfo
+import com.luckyzyx.luckytool.hook.utils.loadHookerSafely
 import com.luckyzyx.luckytool.utils.A13
 import com.luckyzyx.luckytool.utils.DexkitUtils
 import com.luckyzyx.luckytool.utils.ModulePrefs
@@ -32,15 +34,21 @@ object HookCamera : YukiBaseHooker() {
             loadHooker(CameraConfigUnlock(cameraUnlockProps))
         }
 
+        //相机配置特性标志与移轴修复同样不依赖宿主版本登记，放在版本校验之前
+        //Source CameraAdapterUtils / ApsUtils.getVendorTagConfig
+        if (SDK >= A13) loadHooker(HookCameraConfig)
+
+        //移轴模式成片修复（移植自 OmniCam Opus 3.4.0）
+        if (preferences(ModulePrefs).getBoolean("enable_tilt_shift_mode", false)) {
+            loadHookerSafely { loadHooker(TiltShiftCapture) }
+        }
+
         val appVer = preferences(ModulePrefs).getAppVerInfo(packageName)
         if (appVer?.versionCommit.isNullOrBlank()) return
 
         //Source BuildConfig
         val brand = "com.oplus.camera.filter.BuildConfig".toClassOrNull()?.resolve()
             ?.firstField { name = "FLAVOR_b" }?.get<String>() ?: ""
-
-        //HookCameraConfig
-        if (SDK >= A13) loadHooker(HookCameraConfig)
 
         DexkitUtils.create(appInfo.sourceDir) { dexKitBridge ->
             //自定义机型水印

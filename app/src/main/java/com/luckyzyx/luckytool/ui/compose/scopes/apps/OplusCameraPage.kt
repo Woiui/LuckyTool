@@ -101,6 +101,11 @@ object OplusCameraPage {
                     title = c.getString(R.string.remove_camera_flash_limit),
                 )
             }
+            switch(
+                key = "enable_tilt_shift_mode",
+                title = c.getString(R.string.enable_tilt_shift_mode),
+                summary = c.getString(R.string.enable_tilt_shift_mode_summary),
+            )
         }
         // 水印
         group(title = c.getString(R.string.CameraWaterMark)) {

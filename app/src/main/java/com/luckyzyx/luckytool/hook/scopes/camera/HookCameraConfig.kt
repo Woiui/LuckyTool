@@ -151,6 +151,11 @@ object HookCameraConfig : YukiBaseHooker() {
             if (preferences(ModulePrefs).getBoolean("remove_camera_flash_limit", false)) {
                 put("com.oplus.feature.temperature.protection.support", false)
             }
+
+            //移轴模式（配置侧由 KSU 模块 omnicam_rmx3888 解锁，见 TiltShiftCapture）
+            if (preferences(ModulePrefs).getBoolean("enable_tilt_shift_mode", false)) {
+                put("com.oplus.feature.tilt.shift.photo.support", true)
+            }
         }
         loadHooker(HookCameraVendorTag(list))
     }
