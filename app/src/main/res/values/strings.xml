@@ -1687,4 +1687,12 @@
     <string name="metis_rule_browser_card_summary">Redirect cards that point to another browser with a valid http(s) link. Experimental: cards that need their own app to handle the link may break</string>
     <string name="back_during_app_launch_goes_to_app">Back gesture during app opening stays in the app</string>
     <string name="back_during_app_launch_goes_to_app_summary">While an app is still opening, swiping back goes back a page in the app instead of returning to the home screen</string>
+    <!-- Media projection consent (SystemUI) -->
+    <string name="media_projection_consent_summary">Takes effect only when the switch above is on; probe only logs, nothing is bypassed</string>
+    <string name="media_projection_consent_mode">Screen share consent handling</string>
+    <string name="media_projection_consent_mode_probe">Probe (log only)</string>
+    <string name="media_projection_consent_mode_whitelist">Whitelist only</string>
+    <string name="media_projection_consent_mode_all">Allow all (bypasses MDM screen capture policy)</string>
+    <string name="media_projection_consent_packages">Whitelist packages</string>
+    <string name="media_projection_consent_packages_message">One package name per line; commas and semicolons also work.\nLeave blank to bypass nothing.\nExample: com.microsoft.deviceintegrationservice</string>
 </resources>

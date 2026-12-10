@@ -1502,4 +1502,12 @@
     <string name="metis_rule_browser_card_summary">目标为其他浏览器且链接是合法 http(s) 的卡片参与重定向。实验性：需要自身应用处理链接的卡片可能受影响</string>
     <string name="back_during_app_launch_goes_to_app">应用打开动画期间返回手势留在应用内</string>
     <string name="back_during_app_launch_goes_to_app_summary">应用仍在打开时，返回手势在应用内返回上一页，而不是回到桌面</string>
+    <!-- Media projection consent (SystemUI) -->
+    <string name="media_projection_consent_summary">仅在开关打开时生效；探测只记录日志，不做任何拦截</string>
+    <string name="media_projection_consent_mode">屏幕共享授权处理方式</string>
+    <string name="media_projection_consent_mode_probe">探测（仅记录）</string>
+    <string name="media_projection_consent_mode_whitelist">白名单放行</string>
+    <string name="media_projection_consent_mode_all">全部放行（会绕过 MDM 禁截屏策略）</string>
+    <string name="media_projection_consent_packages">白名单包名</string>
+    <string name="media_projection_consent_packages_message">每行一个包名，也支持逗号、分号分隔。\n留空表示任何应用都不放行。\n例：com.microsoft.deviceintegrationservice</string>
 </resources>

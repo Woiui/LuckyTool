@@ -1634,4 +1634,12 @@
     <string name="allow_third_party_installer_summary">依系統預設選擇開啟 APK，允許記住第三方安裝程式</string>
     <string name="back_during_app_launch_goes_to_app">應用程式開啟動畫期間返回手勢留在應用程式內</string>
     <string name="back_during_app_launch_goes_to_app_summary">應用程式仍在開啟時，返回手勢在應用程式內返回上一頁，而不是回到主畫面</string>
+    <!-- Media projection consent (SystemUI) -->
+    <string name="media_projection_consent_summary">僅在開關開啟時生效；探測只記錄日誌，不做任何攔截</string>
+    <string name="media_projection_consent_mode">螢幕共享授權處理方式</string>
+    <string name="media_projection_consent_mode_probe">探測（僅記錄）</string>
+    <string name="media_projection_consent_mode_whitelist">白名單放行</string>
+    <string name="media_projection_consent_mode_all">全部放行（會繞過 MDM 禁截屏策略）</string>
+    <string name="media_projection_consent_packages">白名單包名</string>
+    <string name="media_projection_consent_packages_message">每行一個包名，也支援逗號、分號分隔。\n留空表示任何應用都不放行。\n例：com.microsoft.deviceintegrationservice</string>
 </resources>

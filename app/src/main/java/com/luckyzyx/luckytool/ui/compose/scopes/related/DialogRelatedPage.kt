@@ -47,6 +47,26 @@ object DialogRelatedPage {
         switch(
             key = "remove_start_recording_or_casting_dialog",
             title = c.getString(R.string.remove_start_recording_or_casting_dialog),
+            summary = c.getString(R.string.media_projection_consent_summary),
+        )
+        //屏幕共享授权三态：探测只记录、白名单按包名放行、全部放行等效旧行为
+        list(
+            key = "media_projection_consent_mode",
+            title = c.getString(R.string.media_projection_consent_mode),
+            entries = arrayOf(
+                c.getString(R.string.media_projection_consent_mode_probe),
+                c.getString(R.string.media_projection_consent_mode_whitelist),
+                c.getString(R.string.media_projection_consent_mode_all),
+            ),
+            entryValues = arrayOf("probe", "whitelist", "all"),
+            default = "probe",
+        )
+        editText(
+            key = "media_projection_consent_packages",
+            title = c.getString(R.string.media_projection_consent_packages),
+            dialogMessage = c.getString(R.string.media_projection_consent_packages_message),
+            default = "",
+            maxLines = 6,
         )
         switch(
             key = "remove_anti_root_dialog",
