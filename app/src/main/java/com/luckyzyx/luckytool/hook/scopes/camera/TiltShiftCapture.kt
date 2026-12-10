@@ -105,9 +105,9 @@ class TiltShiftCapture : YukiBaseHooker() {
                     val meta = result ?: return@after
                     runCatching {
                         val open = tag.asResolver()
-                            .firstField { name = FIELD_TILT_OPEN }.get<Boolean>()
+                            .firstField { name = FIELD_TILT_OPEN }.get<Boolean>() ?: false
                         val blur = tag.asResolver()
-                            .firstField { name = FIELD_TILT_BLUR }.get<Int>()
+                            .firstField { name = FIELD_TILT_BLUR }.get<Int>() ?: 0
                         if (!open || blur <= 0) return@after
                         val raw = meta.asResolver()
                             .firstMethod { name = "get"; parameterCount = 1 }

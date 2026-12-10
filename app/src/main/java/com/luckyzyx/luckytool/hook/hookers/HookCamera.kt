@@ -40,7 +40,7 @@ object HookCamera : YukiBaseHooker() {
 
         //移轴模式成片修复（移植自 OmniCam Opus 3.4.0）
         if (preferences(ModulePrefs).getBoolean("enable_tilt_shift_mode", false)) {
-            loadHookerSafely { loadHooker(TiltShiftCapture) }
+            loadHookerSafely { loadHooker(TiltShiftCapture()) }
         }
 
         val appVer = preferences(ModulePrefs).getAppVerInfo(packageName)
