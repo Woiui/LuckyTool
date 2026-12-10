@@ -30,13 +30,15 @@ object HookMicrosoftDeviceIntegration : YukiBaseHooker() {
                 }?.intercept {
                     //先走原逻辑：Dagger 注入依赖、构建并挂上授权对话框
                     proceed()
-                    val target = instance ?: return@intercept
-                    runCatching {
-                        target.javaClass.methods
-                            .firstOrNull { it.name == "onPositiveButtonClick" }
-                            ?.invoke(target)
-                    }.onFailure {
-                        YLog.warn("HookMicrosoftDeviceIntegration -> 自动允许失败: ${it.message}")
+                    val target = instance
+                    if (target != null) {
+                        runCatching {
+                            target.javaClass.methods
+                                .firstOrNull { it.name == "onPositiveButtonClick" }
+                                ?.invoke(target)
+                        }.onFailure {
+                            YLog.warn("HookMicrosoftDeviceIntegration -> 自动允许失败: ${it.message}")
+                        }
                     }
                 } ?: YLog.warn("HookMicrosoftDeviceIntegration -> 找不到投影授权入口")
             }
