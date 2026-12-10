@@ -3,6 +3,8 @@ package com.luckyzyx.luckytool.hook.hookers
 import com.highcapable.kavaref.KavaRef.Companion.resolve
 import com.highcapable.yukihookapi.extension.kavaref.toClassOrNull
 import com.highcapable.yukihookapi.hook.entity.YukiBaseHooker
+import com.luckyzyx.luckytool.data.CameraUnlockCatalog
+import com.luckyzyx.luckytool.hook.scopes.camera.CameraConfigUnlock
 import com.luckyzyx.luckytool.hook.scopes.camera.CustomCameraOpenGalleryByDefault
 import com.luckyzyx.luckytool.hook.scopes.camera.CustomModelWaterMark
 import com.luckyzyx.luckytool.hook.scopes.camera.EnableCameraDebugUIOption
@@ -58,6 +60,14 @@ object HookCamera : YukiBaseHooker() {
         //移除滤镜机型限制
         if (preferences(ModulePrefs).getBoolean("remove_filter_model_limit", false)) {
             if (osCode >= 34) loadHooker(RemoveFilterModelLimit)
+        }
+
+        //相机能力解锁：仅当至少有一个开关打开时才装载，全关不产生任何 hook
+        val cameraUnlockProps = CameraUnlockCatalog.resolve { key ->
+            preferences(ModulePrefs).getBoolean(key, false)
+        }
+        if (cameraUnlockProps.isNotEmpty()) {
+            loadHooker(CameraConfigUnlock(cameraUnlockProps))
         }
 
     }

@@ -11,6 +11,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.luckyzyx.luckytool.R
 import com.luckyzyx.luckytool.data.CameraFilter
+import com.luckyzyx.luckytool.data.CameraUnlockCatalog
 import com.luckyzyx.luckytool.ui.compose.components.AppPickerDialog
 import com.luckyzyx.luckytool.ui.compose.components.ChoiceItem
 import com.luckyzyx.luckytool.ui.compose.components.MultiChoiceDialog
@@ -231,6 +232,21 @@ object OplusCameraPage {
                                     filters = filters,
                                 ),
                                 onDismiss = { showDialog = false },
+                            )
+                        }
+                    }
+                }
+            }
+            // 相机能力解锁：按 ONextBox 的分组逐项列出，全部默认关闭，
+            // 打开后在相机进程重启时生效（CameraConfig 有内存缓存）
+            CameraUnlockCatalog.Group.entries.forEach { unlockGroup ->
+                val gates = CameraUnlockCatalog.gates.filter { it.group == unlockGroup }
+                if (gates.isNotEmpty()) {
+                    group(title = c.getString(unlockGroup.titleRes)) {
+                        gates.forEach { gate ->
+                            switch(
+                                key = gate.key,
+                                title = c.getString(gate.titleRes),
                             )
                         }
                     }
