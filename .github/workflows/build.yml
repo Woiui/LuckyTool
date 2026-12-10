@@ -27,6 +27,8 @@
 
 name: Build
 
+# 分支策略：main 只跟随上游 luckyzyx/LuckyTool，自定义功能与出包都在 custom
+
 on:
   # 自定义功能都在 custom 分支，main 只跟随上游，因此出包只针对 custom；
   # 想验证上游原版能否编过时，用 Actions 页面的 workflow_dispatch 手动跑 main
