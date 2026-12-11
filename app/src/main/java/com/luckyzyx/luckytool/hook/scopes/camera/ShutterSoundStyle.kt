@@ -6,6 +6,7 @@ import com.highcapable.kavaref.KavaRef.Companion.resolve
 import com.highcapable.yukihookapi.extension.kavaref.hook
 import com.highcapable.yukihookapi.extension.kavaref.toClass
 import com.highcapable.yukihookapi.hook.entity.YukiBaseHooker
+import com.highcapable.yukihookapi.hook.factory.injectModuleResources
 import com.highcapable.yukihookapi.hook.log.YLog
 import java.io.File
 
@@ -18,7 +19,7 @@ import java.io.File
  *
  * - modern：不拦截，走原厂
  * - retro：优先用模块自带的哈苏快门音（assets/hasselblad_click.ogg），
- *   拿不到模块 APK 路径时退回相机自带的 cola_shutter
+ *   取不到时退回相机自带的 cola_shutter
  * - xpan / gr：用相机自己的 raw 资源（camera_xpan_shutter_sound / camera_gr_shutter）
  *
  * 资源不可用（getIdentifier 返回 0，或 SoundPool.load 返回 0）时不替换，
@@ -64,7 +65,12 @@ class ShutterSoundStyle(private val style: String) : YukiBaseHooker() {
                     val loaded = runCatching { loadReplacement(pool, context, priority) }
                         .onFailure { YLog.warn("ShutterSoundStyle: load($style) failed: $it") }
                         .getOrDefault(0)
-                    if (loaded > 0) result = loaded
+                    if (loaded > 0) {
+                        YLog.debug("ShutterSoundStyle: $entry -> $style (sampleId=$loaded)")
+                        result = loaded
+                    } else {
+                        YLog.warn("ShutterSoundStyle: $entry replace($style) returned 0")
+                    }
                 }
             }
         }
@@ -75,25 +81,36 @@ class ShutterSoundStyle(private val style: String) : YukiBaseHooker() {
     private fun loadReplacement(pool: SoundPool, context: Context, priority: Int): Int =
         when (style) {
             "retro" -> loadRetro(pool, context, priority)
-            "xpan" -> pool.load(context, rawId(context, XPAN_RES), priority)
-            "gr" -> pool.load(context, rawId(context, GR_RES), priority)
+            "xpan" -> loadRaw(pool, context, XPAN_RES, priority)
+            "gr" -> loadRaw(pool, context, GR_RES, priority)
             else -> 0
         }
 
+    private fun loadRaw(pool: SoundPool, context: Context, resName: String, priority: Int): Int {
+        val id = rawId(context, resName)
+        if (id == 0) {
+            YLog.warn("ShutterSoundStyle: raw/$resName not found in ${context.packageName}")
+            return 0
+        }
+        return runCatching { pool.load(context, id, priority) }.getOrDefault(0)
+    }
+
     /**
-     * 复古快门音：先用模块自带的哈苏音，取不到模块安装路径（相机进程里查不到模块包）
-     * 就退到相机自带的 cola_shutter，保证换个音色而不是静默失败。
+     * 复古快门音：先用模块自带的哈苏音，取不到就退到相机自带的 cola_shutter，
+     * 保证换个音色而不是静默失败。
      */
     private fun loadRetro(pool: SoundPool, context: Context, priority: Int): Int {
-        val fromAsset = runCatching { pool.load(retroFile(context).absolutePath, priority) }
-            .onFailure {
-                YLog.warn("ShutterSoundStyle: retro asset unavailable, fallback $RETRO_FALLBACK_RES: $it")
+        val file = runCatching { retroFile(context) }
+            .onFailure { YLog.warn("ShutterSoundStyle: retro asset unavailable, fallback $RETRO_FALLBACK_RES: $it") }
+            .getOrNull()
+        if (file != null) {
+            val fromAsset = runCatching { pool.load(file.absolutePath, priority) }.getOrDefault(0)
+            if (fromAsset > 0) {
+                YLog.debug("ShutterSoundStyle: retro asset ${file.length()}B loaded")
+                return fromAsset
             }
-            .getOrDefault(0)
-        if (fromAsset > 0) return fromAsset
-        val fallback = rawId(context, RETRO_FALLBACK_RES)
-        if (fallback == 0) return 0
-        return runCatching { pool.load(context, fallback, priority) }.getOrDefault(0)
+        }
+        return loadRaw(pool, context, RETRO_FALLBACK_RES, priority)
     }
 
     private fun rawId(context: Context, name: String): Int =
@@ -103,25 +120,60 @@ class ShutterSoundStyle(private val style: String) : YukiBaseHooker() {
     private fun retroFile(context: Context): File {
         val file = File(context.cacheDir, RETRO_CACHE)
         if (file.length() > 0L) return file
-        // 相机进程里的 context 是相机自己的，assets 属于模块 APK，只能按 zip 条目自己取
-        val apk = moduleApkPath(context) ?: error("module apk path unknown")
-        java.util.zip.ZipFile(apk).use { zip ->
-            val entry = zip.getEntry("assets/$RETRO_ASSET") ?: error("asset $RETRO_ASSET missing")
-            zip.getInputStream(entry).use { input ->
-                file.outputStream().use { output -> input.copyTo(output) }
-            }
-        }
+        val bytes = moduleAsset(context, RETRO_ASSET) ?: error("module asset $RETRO_ASSET unavailable")
+        file.writeBytes(bytes)
         return file
     }
 
     /**
-     * 模块 APK 的真实路径。
+     * 读模块 APK 里的 assets。
      *
-     * Xposed 用 DexClassLoader 加载模块时 protectionDomain 往往为空（初版就是这么失败的：
-     * `IllegalStateException: module apk path unknown`），所以改从 PackageManager 查模块包；
-     * 相机受包可见性限制查不到时返回 null，由调用方回落到相机自带资源。
+     * 相机进程看不到模块包（Android 11+ 包可见性，getApplicationInfo 直接抛 NameNotFoundException），
+     * 所以先让 YukiHookAPI 把模块资源注入到宿主 Context（injectModuleResources），
+     * 注入后宿主 assets 就能 open 到模块里的文件；再不行才去 /data/app 里按目录名找模块 APK。
      */
-    private fun moduleApkPath(context: Context): String? = runCatching {
-        context.packageManager.getApplicationInfo(MODULE_PKG, 0).sourceDir
-    }.getOrNull()
+    private fun moduleAsset(context: Context, name: String): ByteArray? {
+        runCatching { context.injectModuleResources() }
+            .onFailure { YLog.warn("ShutterSoundStyle: injectModuleResources failed: $it") }
+
+        for (path in listOf(name, "assets/$name")) {
+            val bytes = runCatching { context.assets.open(path).use { it.readBytes() } }
+                .getOrNull()
+            if (bytes != null && bytes.isNotEmpty()) {
+                YLog.debug("ShutterSoundStyle: asset read via $path (${bytes.size}B)")
+                return bytes
+            }
+        }
+
+        for (apk in moduleApkPaths(context)) {
+            val bytes = runCatching {
+                java.util.zip.ZipFile(apk).use { zip ->
+                    val entry = zip.getEntry("assets/$name") ?: return@use null
+                    zip.getInputStream(entry).use { it.readBytes() }
+                }
+            }.onFailure { YLog.warn("ShutterSoundStyle: read asset from $apk failed: $it") }
+                .getOrNull()
+            if (bytes != null && bytes.isNotEmpty()) return bytes
+        }
+        return null
+    }
+
+    /** 模块 APK 的可能路径：先问 PackageManager，再在 /data/app 里按目录名找。 */
+    private fun moduleApkPaths(context: Context): List<String> {
+        val paths = mutableListOf<String>()
+        runCatching {
+            context.packageManager.getApplicationInfo(MODULE_PKG, 0).sourceDir
+        }.getOrNull()?.let { paths.add(it) }
+
+        runCatching {
+            File("/data/app").listFiles()?.forEach { hashDir ->
+                hashDir.listFiles()?.forEach { sub ->
+                    if (sub.name.startsWith(MODULE_PKG)) {
+                        paths.add(File(sub, "base.apk").absolutePath)
+                    }
+                }
+            }
+        }
+        return paths
+    }
 }
