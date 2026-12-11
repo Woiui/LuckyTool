@@ -36,8 +36,7 @@ object CameraUnlockCatalog {
     )
 
     val gates: List<Gate> = listOf(
-        // Modes (7 项)
-        Gate("camera_unlock_xpan", R.string.camera_unlock_xpan, Group.MODES, mapOf("com.oplus.feature.xpan.mode.support" to true)),
+        // Modes (9 项；XPAN、大师多摄融合在本机固件不可用，见下方注释)
         Gate("camera_unlock_gr", R.string.camera_unlock_gr, Group.MODES, mapOf("com.oplus.gr.mode.support" to true)),
         Gate("camera_unlock_vibe", R.string.camera_unlock_vibe, Group.MODES, mapOf("com.oplus.vibe.mode.support" to true)),
         Gate("camera_unlock_street", R.string.camera_unlock_street, Group.MODES, mapOf("com.oplus.feature.street.mode.support" to true)),
@@ -47,9 +46,16 @@ object CameraUnlockCatalog {
         // 大师模式：能力判定是浮点版本号（CommonUtil.isSupportMasterMode* 读 j() 取 float），
         // 不是布尔标志，所以这里给 2.1f —— 对应 V21 及以上，全部大师能力开放。
         Gate("camera_unlock_master_mode", R.string.camera_unlock_master_mode, Group.MODES, mapOf("com.oplus.feature.master.mode.version" to 2.1f)),
-        Gate("camera_unlock_master_sat", R.string.camera_unlock_master_sat, Group.MODES, mapOf("com.oplus.feature.master.mode.sat.support" to true)),
         Gate("camera_unlock_master_raw", R.string.camera_unlock_master_raw, Group.MODES, mapOf("com.oplus.feature.master.hq.raw.support" to true)),
         Gate("camera_unlock_master_video", R.string.camera_unlock_master_video, Group.MODES, mapOf("com.oplus.feature.master.video.camera.mode.support" to true)),
+        // 本机固件（RMX3888 / 相机 7.013.72）实测不可用、已从表中移除的三项：
+        //  1. com.oplus.feature.xpan.mode.support —— 解锁后切 XPAN 必崩：
+        //     camera.oemlayer.so 的 OemLayer::MultiCamUsecase::UpdateRTConfigStream
+        //     在 ConfigStreams 处空指针，整个 vendor.qti.camera.provider-service_64 一起挂。
+        //  2. com.oplus.feature.master.mode.sat.support（大师模式 · 多摄融合）—— 开启后
+        //     大师模式切换动画结束即 NPE：capture_params presenter 未注册，xe.p 取到 null。
+        //  3. com.oplus.feature.color.palette.support（色卡调色盘）—— 本机缺
+        //     PaletteSeekbarColorTable / PaletteColorRow 等实现类，UI 能开但功能无效果。
         // Controls (24 项)
         Gate("camera_unlock_street_lock", R.string.camera_unlock_street_lock, Group.CONTROLS, mapOf("com.oplus.feature.street.lock.focus.support" to true)),
         Gate("camera_unlock_parameter_memory", R.string.camera_unlock_parameter_memory, Group.CONTROLS, mapOf("com.oplus.feature.professional.parameter.saving.support" to true)),
@@ -75,7 +81,7 @@ object CameraUnlockCatalog {
         Gate("camera_unlock_makeup_front", R.string.camera_unlock_makeup_front, Group.CONTROLS, mapOf("com.oplus.feature.custom.makeup.front.support" to true)),
         Gate("camera_unlock_makeup_dream", R.string.camera_unlock_makeup_dream, Group.CONTROLS, mapOf("com.oplus.feature.custom.makeup.type.dream.support" to true)),
         Gate("camera_unlock_makeup_snow", R.string.camera_unlock_makeup_snow, Group.CONTROLS, mapOf("com.oplus.feature.custom.makeup.type.snow.support" to true)),
-        // Filters (10 项)
+        // Filters (9 项；色卡调色盘缺实现类，见下方注释)
         Gate("camera_unlock_filter_portra", R.string.camera_unlock_filter_portra, Group.FILTERS, mapOf("com.oplus.feature.portra.filter.support" to true)),
         Gate("camera_unlock_filter_tx400", R.string.camera_unlock_filter_tx400, Group.FILTERS, mapOf("com.oplus.feature.tx400.filter.support" to true)),
         Gate("camera_unlock_filter_new", R.string.camera_unlock_filter_new, Group.FILTERS, mapOf("com.oplus.feature.os15.new.filter.support" to true)),
@@ -85,7 +91,6 @@ object CameraUnlockCatalog {
         Gate("camera_unlock_filter_portrait_bw", R.string.camera_unlock_filter_portrait_bw, Group.FILTERS, mapOf("com.oplus.mono.portrait.filter.heibai" to true)),
         Gate("camera_unlock_filter_grand_tour", R.string.camera_unlock_filter_grand_tour, Group.FILTERS, mapOf("com.oplus.support.grand.tour.filter" to true)),
         Gate("camera_unlock_filter_street_tour", R.string.camera_unlock_filter_street_tour, Group.FILTERS, mapOf("com.oplus.street.grand.tour.filter.type.support" to true)),
-        Gate("camera_unlock_color_palette", R.string.camera_unlock_color_palette, Group.FILTERS, mapOf("com.oplus.feature.color.palette.support" to true)),
         // Watermarks (9 项)
         Gate("camera_unlock_watermark_master", R.string.camera_unlock_watermark_master, Group.WATERMARKS, mapOf("com.oplus.camera.support.ai.master.watermark" to true)),
         Gate("camera_unlock_watermark_hasselblad", R.string.camera_unlock_watermark_hasselblad, Group.WATERMARKS, mapOf("com.oplus.camera.support.custom.hasselblad.watermark" to true)),
@@ -104,7 +109,7 @@ object CameraUnlockCatalog {
     val keys: List<String> get() = gates.map { it.key }
 
     /** 把已开启的开关折算成一张属性覆盖表；全关时返回空表，调用方据此跳过装载。 */
-    fun resolve(enabled: (String) -> Boolean): Map<String, Any> {
+    fun resolve(enabled: (String) -> Boolean): LinkedHashMap<String, Any> {
         val out = LinkedHashMap<String, Any>()
         gates.forEach { gate ->
             if (enabled(gate.key)) gate.props.forEach { (prop, value) -> out[prop] = value }
