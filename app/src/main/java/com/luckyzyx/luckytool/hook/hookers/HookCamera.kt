@@ -3,6 +3,7 @@ package com.luckyzyx.luckytool.hook.hookers
 import com.highcapable.kavaref.KavaRef.Companion.resolve
 import com.highcapable.yukihookapi.extension.kavaref.toClassOrNull
 import com.highcapable.yukihookapi.hook.entity.YukiBaseHooker
+import com.highcapable.yukihookapi.hook.log.YLog
 import com.luckyzyx.luckytool.data.CameraUnlockCatalog
 import com.luckyzyx.luckytool.hook.scopes.camera.CameraConfigUnlock
 import com.luckyzyx.luckytool.hook.scopes.camera.CameraPaletteGuard
@@ -32,6 +33,14 @@ object HookCamera : YukiBaseHooker() {
         //否则从未在设置页登记过版本号的宿主会让整段 hooker 提前返回
         val cameraUnlockProps = CameraUnlockCatalog.resolve { key ->
             preferences(ModulePrefs).getBoolean(key, false)
+        }
+        // 本机固件（7.013.72）缺 ipusdk 调色盘实现类。此时放出「色卡调色盘」只会得到半残 UI：
+        // 滤镜菜单的 CameraPaletteFilterCOUISeekbar 会 inflate 后直接解引用缺类，
+        // 参数面板（capture_params）也在这条链上，构建失败后模式切换会 NPE。缺类就别放这一项。
+        if ("com.oplus.ocs.camera.ipusdk.processunit.filter.palette.PaletteSeekbarColorTable".toClassOrNull() == null &&
+            cameraUnlockProps.remove("com.oplus.feature.color.palette.support") != null
+        ) {
+            YLog.warn("HookCamera: palette classes missing, ignore com.oplus.feature.color.palette.support")
         }
         if (cameraUnlockProps.isNotEmpty()) {
             loadHooker(CameraConfigUnlock(cameraUnlockProps))

@@ -108,11 +108,17 @@ class CameraPaletteGuard : YukiBaseHooker() {
             }.getOrNull()
         }
         COLORS.toClassOrNull()?.resolve()?.apply {
-            firstMethod {
-                name = "get"
-                parameters(String::class)
-            }.hook {
-                before { result = emptyRecipe }
+            if (emptyRecipe != null) {
+                firstMethod {
+                    name = "get"
+                    parameters(String::class)
+                }.hook {
+                    before { result = emptyRecipe }
+                }
+            } else {
+                // 拿不到 empty() 时绝不能把 get() 改成返回 null：调用方不判空，
+                // 只会把「缺类」的崩溃挪成「空指针」，大师模式构建 capture_params 时就是这样。
+                YLog.warn("CameraPaletteGuard: PaletteColorRecipe.empty() unavailable, leave get() untouched")
             }
             firstMethod {
                 name = "hasPalette"
