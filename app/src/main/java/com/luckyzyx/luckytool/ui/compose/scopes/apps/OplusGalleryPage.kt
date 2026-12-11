@@ -100,6 +100,11 @@ object OplusGalleryPage {
                 key = "enable_lns_cut_photo",
                 title = c.getString(R.string.enable_lns_cut_photo),
             )
+            switch(
+                key = "enable_gallery_ai_retouch",
+                title = c.getString(R.string.enable_gallery_ai_retouch),
+                summary = c.getString(R.string.enable_gallery_ai_retouch_summary),
+            )
             if (SDK < A15) {
                 switch(
                     key = "remove_aigc_elimination_limit",
@@ -107,6 +112,11 @@ object OplusGalleryPage {
                     summary = c.getString(R.string.remove_aigc_elimination_limit_summary),
                 )
             }
+            switch(
+                key = "gallery_delete_without_countdown",
+                title = c.getString(R.string.gallery_delete_without_countdown),
+                summary = c.getString(R.string.gallery_delete_without_countdown_summary),
+            )
         }
     }
 }

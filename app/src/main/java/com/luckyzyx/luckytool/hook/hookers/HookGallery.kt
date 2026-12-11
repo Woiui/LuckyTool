@@ -5,6 +5,7 @@ import com.luckyzyx.luckytool.hook.globals.HookGlobalSystemProperties
 import com.luckyzyx.luckytool.hook.scopes.camera.HookCameraConfig
 import com.luckyzyx.luckytool.hook.scopes.gallery.GalleryWaterMarkWordDialog
 import com.luckyzyx.luckytool.hook.scopes.gallery.HookFunctionManager
+import com.luckyzyx.luckytool.hook.scopes.gallery.HookGalleryDeleteCountdown
 import com.luckyzyx.luckytool.hook.scopes.gallery.HookSystemStorage
 import com.luckyzyx.luckytool.hook.scopes.gallery.RemoveAIGCEliminationLimit
 import com.luckyzyx.luckytool.hook.scopes.gallery.ReplaceOnePlusModelWatermark
@@ -32,6 +33,9 @@ object HookGallery : YukiBaseHooker() {
             loadHooker(HookSystemStorage(dexKitBridge))
             //HookFunctionManager
             if (osCode < 34) loadHooker(HookFunctionManager(dexKitBridge))
+
+            //删除确认免倒计时
+            loadHooker(HookGalleryDeleteCountdown())
 
             //替换OnePlus机型水印
             if (preferences(ModulePrefs).getBoolean("replace_oneplus_model_watermark", false)) {

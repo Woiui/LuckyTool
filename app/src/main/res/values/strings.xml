@@ -1003,6 +1003,10 @@
     <string name="GalleryEditor">Editor</string>
     <string name="enable_photo_editor_gif_synthesis">Enable gif synthesis</string>
     <string name="enable_lns_cut_photo">Enable lns Cut out part of a photo</string>
+    <string name="enable_gallery_ai_retouch">Unlock AI retouch</string>
+    <string name="gallery_delete_without_countdown">Skip delete countdown</string>
+    <string name="gallery_delete_without_countdown_summary">Delete photos without waiting for the 3-second countdown</string>
+    <string name="enable_gallery_ai_retouch_summary">Show the AI retouch entry that the system hides in the editor</string>
     <string name="remove_aigc_elimination_limit">Remove AIGC elimination restrictions</string>
     <string name="remove_aigc_elimination_limit_summary">Mainly solves problems that cannot be eliminated due to image violations</string>
     

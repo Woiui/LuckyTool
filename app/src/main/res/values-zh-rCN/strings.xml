@@ -884,6 +884,10 @@
     <string name="GalleryEditor">编辑器</string>
     <string name="enable_photo_editor_gif_synthesis">启用 Gif 合成</string>
     <string name="enable_lns_cut_photo">启用闪速抠图</string>
+    <string name="enable_gallery_ai_retouch">解锁 AI 修图</string>
+    <string name="gallery_delete_without_countdown">删除确认免倒计时</string>
+    <string name="gallery_delete_without_countdown_summary">删除照片时不再等待 3 秒倒计时结束</string>
+    <string name="enable_gallery_ai_retouch_summary">让被系统隐藏的 AI 修图入口在编辑器里出现</string>
     <string name="remove_aigc_elimination_limit">移除 AIGC 消除限制</string>
     <string name="remove_aigc_elimination_limit_summary">主要解决因图片违规导致无法消除的问题</string>
     <!--OplusGames-->

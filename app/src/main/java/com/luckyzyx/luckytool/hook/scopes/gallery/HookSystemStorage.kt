@@ -35,6 +35,8 @@ class HookSystemStorage(val dexKitBridge: DexKitBridge) : YukiBaseHooker() {
             preferences(ModulePrefs).getBoolean("enable_photo_editor_gif_synthesis", false)
         //闪速抠图
         val lnsImage = preferences(ModulePrefs).getBoolean("enable_lns_cut_photo", false)
+        //解锁 AI 修图
+        val aiRetouch = preferences(ModulePrefs).getBoolean("enable_gallery_ai_retouch", false)
         //画框水印
         val frameWaterMark = preferences(ModulePrefs).getBoolean("enable_frame_watermark", false)
         //哈苏水印
@@ -123,6 +125,9 @@ class HookSystemStorage(val dexKitBridge: DexKitBridge) : YukiBaseHooker() {
                                 true
                             //debug.gallery.lns / os.graphic.gallery.photoview.lns
                             configNode.contains("feature_is_support_lns") -> if (lnsImage) result =
+                                true
+                            //os.graphic.gallery.photoeditor.ai_retoucher
+                            configNode.contains("feature_is_support_ai_retouch") -> if (aiRetouch) result =
                                 true
 
                             //isOsSupport 29 -> 27 (Downgrade)
