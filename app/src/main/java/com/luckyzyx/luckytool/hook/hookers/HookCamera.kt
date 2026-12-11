@@ -12,7 +12,9 @@ import com.luckyzyx.luckytool.hook.scopes.camera.HookCameraConfig
 import com.luckyzyx.luckytool.hook.scopes.camera.RemoveCameraFlashLimit
 import com.luckyzyx.luckytool.hook.scopes.camera.RemoveFilterModelLimit
 import com.luckyzyx.luckytool.hook.scopes.camera.RemoveWatermarkWordLimit
+import com.luckyzyx.luckytool.hook.scopes.camera.ShutterSoundStyle
 import com.luckyzyx.luckytool.hook.scopes.camera.TiltShiftCapture
+import com.luckyzyx.luckytool.hook.scopes.camera.ViewfinderHdrPatch
 import com.luckyzyx.luckytool.hook.utils.getAppVerInfo
 import com.luckyzyx.luckytool.hook.utils.loadHookerSafely
 import com.luckyzyx.luckytool.utils.A13
@@ -43,6 +45,12 @@ object HookCamera : YukiBaseHooker() {
             loadHookerSafely { loadHooker(TiltShiftCapture()) }
         }
 
+        //快门声风格（移植自 OmniCam Opus 3.4.0）：只 hook SoundPool.load，不依赖宿主版本信息
+        val shutterStyle = preferences(ModulePrefs).getString("camera_shutter_sound_style", "modern")
+        if (!shutterStyle.isNullOrBlank() && shutterStyle != "modern") {
+            loadHookerSafely { loadHooker(ShutterSoundStyle(shutterStyle)) }
+        }
+
         val appVer = preferences(ModulePrefs).getAppVerInfo(packageName)
         if (appVer?.versionCommit.isNullOrBlank()) return
 
@@ -51,6 +59,10 @@ object HookCamera : YukiBaseHooker() {
             ?.firstField { name = "FLAVOR_b" }?.get<String>() ?: ""
 
         DexkitUtils.create(appInfo.sourceDir) { dexKitBridge ->
+            //取景器 HDR 与相册一致（移植自 OmniCam Opus 3.4.0），需要 DexKit 定位混淆的预览类
+            if (preferences(ModulePrefs).getBoolean("camera_viewfinder_hdr", false)) {
+                loadHookerSafely { loadHooker(ViewfinderHdrPatch(dexKitBridge)) }
+            }
             //自定义机型水印
             val isRealme = brand.contains("realme", true)
             if (SDK >= A13 && isRealme.not()) loadHooker(CustomModelWaterMark(dexKitBridge))

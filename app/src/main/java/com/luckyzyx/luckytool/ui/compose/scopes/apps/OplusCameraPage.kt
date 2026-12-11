@@ -106,6 +106,26 @@ object OplusCameraPage {
                 title = c.getString(R.string.enable_tilt_shift_mode),
                 summary = c.getString(R.string.enable_tilt_shift_mode_summary),
             )
+            // 快门声风格（移植自 OmniCam Opus 3.4.0）
+            list(
+                key = "camera_shutter_sound_style",
+                title = c.getString(R.string.camera_shutter_sound_style),
+                summary = c.getString(R.string.camera_shutter_sound_style_summary),
+                entries = arrayOf(
+                    c.getString(R.string.camera_shutter_sound_style_modern),
+                    c.getString(R.string.camera_shutter_sound_style_retro),
+                    c.getString(R.string.camera_shutter_sound_style_xpan),
+                    c.getString(R.string.camera_shutter_sound_style_gr),
+                ),
+                entryValues = arrayOf("modern", "retro", "xpan", "gr"),
+                default = "modern",
+            )
+            // 取景器 HDR 亮度与相册一致（移植自 OmniCam Opus 3.4.0）
+            switch(
+                key = "camera_viewfinder_hdr",
+                title = c.getString(R.string.camera_viewfinder_hdr),
+                summary = c.getString(R.string.camera_viewfinder_hdr_summary),
+            )
         }
         // 水印
         group(title = c.getString(R.string.CameraWaterMark)) {

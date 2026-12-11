@@ -1762,4 +1762,12 @@
     <string name="camera_unlock_watermark_makeup">Makeup watermark</string>
     <string name="camera_unlock_watermark_video">Video watermark</string>
     <string name="camera_unlock_watermark_gallery_edit">Edit capture watermarks in Photos</string>
+    <string name="camera_shutter_sound_style">Shutter sound style</string>
+    <string name="camera_shutter_sound_style_summary">Replaces the stock shutter sound. Takes effect after restarting the camera</string>
+    <string name="camera_shutter_sound_style_modern">Stock</string>
+    <string name="camera_shutter_sound_style_retro">Retro (Hasselblad click)</string>
+    <string name="camera_shutter_sound_style_xpan">XPAN shutter</string>
+    <string name="camera_shutter_sound_style_gr">GR shutter</string>
+    <string name="camera_viewfinder_hdr">Match viewfinder HDR to Photos</string>
+    <string name="camera_viewfinder_hdr_summary">Uses the Photos HDR policy for the camera preview and always runs the HDR transform, so the viewfinder brightness matches the saved photo. Takes effect after restarting the camera</string>
 </resources>

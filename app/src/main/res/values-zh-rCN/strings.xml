@@ -1577,4 +1577,12 @@
     <string name="camera_unlock_watermark_makeup">妆容水印</string>
     <string name="camera_unlock_watermark_video">视频水印</string>
     <string name="camera_unlock_watermark_gallery_edit">相册水印编辑联动</string>
+    <string name="camera_shutter_sound_style">快门声风格</string>
+    <string name="camera_shutter_sound_style_summary">替换相机快门音。重启相机后生效</string>
+    <string name="camera_shutter_sound_style_modern">原厂</string>
+    <string name="camera_shutter_sound_style_retro">复古（哈苏咔嗒）</string>
+    <string name="camera_shutter_sound_style_xpan">XPAN 快门</string>
+    <string name="camera_shutter_sound_style_gr">GR 快门</string>
+    <string name="camera_viewfinder_hdr">取景器 HDR 与相册一致</string>
+    <string name="camera_viewfinder_hdr_summary">取景预览改用相册的 HDR 策略并每帧执行 HDR 变换，让取景亮度与成片一致。重启相机后生效</string>
 </resources>

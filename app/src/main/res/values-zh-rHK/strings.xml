@@ -1644,4 +1644,12 @@
     <string name="media_projection_consent_mode_all">全部放行（會繞過 MDM 禁截屏策略）</string>
     <string name="media_projection_consent_packages">白名單包名</string>
     <string name="media_projection_consent_packages_message">每行一個包名，也支援逗號、分號分隔。\n留空表示任何應用都不放行。\n例：com.microsoft.deviceintegrationservice</string>
+    <string name="camera_shutter_sound_style">快門聲風格</string>
+    <string name="camera_shutter_sound_style_summary">替換相機快門音。重新啟動相機後生效</string>
+    <string name="camera_shutter_sound_style_modern">原廠</string>
+    <string name="camera_shutter_sound_style_retro">復古（哈蘇咔嗒）</string>
+    <string name="camera_shutter_sound_style_xpan">XPAN 快門</string>
+    <string name="camera_shutter_sound_style_gr">GR 快門</string>
+    <string name="camera_viewfinder_hdr">取景器 HDR 與相簿一致</string>
+    <string name="camera_viewfinder_hdr_summary">取景預覽改用相簿的 HDR 策略並每幀執行 HDR 轉換，讓取景亮度與成片一致。重新啟動相機後生效</string>
 </resources>
