@@ -52,46 +52,61 @@ class CameraPaletteGuard : YukiBaseHooker() {
     }
 
     override fun onHook() {
-        val loader = CameraPaletteGuard::class.java.classLoader ?: return
-        val missing = runCatching { Class.forName(SEAKBAR_TABLE, false, loader) }.isFailure
-        if (!missing) {
+        // 注意：不能用 Class.forName(name, false, CameraPaletteGuard::class.java.classLoader)。
+        // 模块类由 YukiHookAPI 的模块 loader 持有，Class.forName 用它拿不到宿主类（实测 Recipe 明明
+        // 定义在 classes7.dex 里却报 unavailable），必须和 PaletteColors 一样走 toClassOrNull()。
+        if (SEAKBAR_TABLE.toClassOrNull() != null) {
             YLog.debug("CameraPaletteGuard: host palette table present, skip")
             return
         }
 
         var hooked = 0
-        val seekbarRecipe = runCatching {
-            Class.forName(SEAKBAR_RECIPE, false, loader)
-                .getDeclaredConstructor(IntArray::class.java)
-                .apply { isAccessible = true }
-        }.getOrNull()
-        if (seekbarRecipe == null) {
-            YLog.warn("CameraPaletteGuard: PaletteSeekbarColorRecipe unavailable")
+        val seekbarRecipeClass = SEAKBAR_RECIPE.toClassOrNull()
+        val seekbarRecipeCtor = seekbarRecipeClass?.let { clazz ->
+            runCatching {
+                clazz.getDeclaredConstructor(IntArray::class.java).apply { isAccessible = true }
+            }.onFailure {
+                YLog.warn("CameraPaletteGuard: recipe ctor failed: ${it.javaClass.simpleName}: ${it.message}")
+            }.getOrNull()
+        }
+        if (seekbarRecipeCtor == null) {
+            YLog.warn("CameraPaletteGuard: PaletteSeekbarColorRecipe unavailable (class=${seekbarRecipeClass != null})")
         } else {
-            SEAKBAR_COLORS.toClassOrNull()?.resolve()?.apply {
-                firstMethod {
-                    name = "get"
-                    parameters(String::class)
-                }.hook {
-                    before { result = seekbarRecipe.newInstance(DEFAULT_GRADIENT.copyOf()) }
-                }
-                firstMethod {
-                    name = "hasSeekbarColors"
-                    parameters(String::class)
-                }.hook {
-                    before { result = false }
-                }
-                hooked++
-            } ?: YLog.warn("CameraPaletteGuard: PaletteSeekbarColors not found")
+            // 构造要求 gradientColors 长度 2..4；先预构造一次验证可用性，失败就不 hook
+            val seed = runCatching { seekbarRecipeCtor.newInstance(DEFAULT_GRADIENT.copyOf()) }.getOrNull()
+            if (seed == null) {
+                YLog.warn("CameraPaletteGuard: recipe instantiate failed, skip seekbar hook")
+            } else {
+                SEAKBAR_COLORS.toClassOrNull()?.resolve()?.apply {
+                    firstMethod {
+                        name = "get"
+                        parameters(String::class)
+                    }.hook {
+                        before {
+                            result = runCatching {
+                                seekbarRecipeCtor.newInstance(DEFAULT_GRADIENT.copyOf())
+                            }.getOrNull() ?: seed
+                        }
+                    }
+                    firstMethod {
+                        name = "hasSeekbarColors"
+                        parameters(String::class)
+                    }.hook {
+                        before { result = false }
+                    }
+                    hooked++
+                } ?: YLog.warn("CameraPaletteGuard: PaletteSeekbarColors not found")
+            }
         }
 
         // PaletteColorRecipe 自带 empty()，比返回 null 更稳（调用方虽然判空，但空实例能继续走绘制）
-        val emptyRecipe = runCatching {
-            Class.forName(COLOR_RECIPE, false, loader)
-                .getDeclaredMethod("empty")
-                .apply { isAccessible = true }
-                .invoke(null)
-        }.getOrNull()
+        val emptyRecipe = COLOR_RECIPE.toClassOrNull()?.let { clazz ->
+            runCatching {
+                clazz.getDeclaredMethod("empty").apply { isAccessible = true }.invoke(null)
+            }.onFailure {
+                YLog.warn("CameraPaletteGuard: PaletteColorRecipe.empty() failed: ${it.javaClass.simpleName}")
+            }.getOrNull()
+        }
         COLORS.toClassOrNull()?.resolve()?.apply {
             firstMethod {
                 name = "get"
