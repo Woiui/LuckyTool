@@ -1524,6 +1524,10 @@
     <string name="camera_unlock_professional">专业模式</string>
     <string name="camera_unlock_movie">电影模式</string>
     <string name="camera_unlock_tilt_shift">移轴照片</string>
+    <string name="camera_unlock_master_mode">大师模式（版本号解锁）</string>
+    <string name="camera_unlock_master_sat">大师模式 · 多摄融合</string>
+    <string name="camera_unlock_master_raw">大师模式 · 高像素 RAW</string>
+    <string name="camera_unlock_master_video">大师模式 · 视频</string>
     <string name="camera_unlock_street_lock">街拍锁焦</string>
     <string name="camera_unlock_parameter_memory">专业参数记忆</string>
     <string name="camera_unlock_hasselblad_pro">哈苏专业界面</string>

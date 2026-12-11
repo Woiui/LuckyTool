@@ -32,7 +32,7 @@ object CameraUnlockCatalog {
         val key: String,
         @StringRes val titleRes: Int,
         val group: Group,
-        val props: Map<String, Boolean>,
+        val props: Map<String, Any>,
     )
 
     val gates: List<Gate> = listOf(
@@ -44,6 +44,12 @@ object CameraUnlockCatalog {
         Gate("camera_unlock_professional", R.string.camera_unlock_professional, Group.MODES, mapOf("com.oplus.feature.professional.mode.support" to true)),
         Gate("camera_unlock_movie", R.string.camera_unlock_movie, Group.MODES, mapOf("com.oplus.feature.movie.mode.support" to true)),
         Gate("camera_unlock_tilt_shift", R.string.camera_unlock_tilt_shift, Group.MODES, mapOf("com.oplus.feature.tilt.shift.photo.support" to true)),
+        // 大师模式：能力判定是浮点版本号（CommonUtil.isSupportMasterMode* 读 j() 取 float），
+        // 不是布尔标志，所以这里给 2.1f —— 对应 V21 及以上，全部大师能力开放。
+        Gate("camera_unlock_master_mode", R.string.camera_unlock_master_mode, Group.MODES, mapOf("com.oplus.feature.master.mode.version" to 2.1f)),
+        Gate("camera_unlock_master_sat", R.string.camera_unlock_master_sat, Group.MODES, mapOf("com.oplus.feature.master.mode.sat.support" to true)),
+        Gate("camera_unlock_master_raw", R.string.camera_unlock_master_raw, Group.MODES, mapOf("com.oplus.feature.master.hq.raw.support" to true)),
+        Gate("camera_unlock_master_video", R.string.camera_unlock_master_video, Group.MODES, mapOf("com.oplus.feature.master.video.camera.mode.support" to true)),
         // Controls (24 项)
         Gate("camera_unlock_street_lock", R.string.camera_unlock_street_lock, Group.CONTROLS, mapOf("com.oplus.feature.street.lock.focus.support" to true)),
         Gate("camera_unlock_parameter_memory", R.string.camera_unlock_parameter_memory, Group.CONTROLS, mapOf("com.oplus.feature.professional.parameter.saving.support" to true)),
@@ -98,8 +104,8 @@ object CameraUnlockCatalog {
     val keys: List<String> get() = gates.map { it.key }
 
     /** 把已开启的开关折算成一张属性覆盖表；全关时返回空表，调用方据此跳过装载。 */
-    fun resolve(enabled: (String) -> Boolean): Map<String, Boolean> {
-        val out = LinkedHashMap<String, Boolean>()
+    fun resolve(enabled: (String) -> Boolean): Map<String, Any> {
+        val out = LinkedHashMap<String, Any>()
         gates.forEach { gate ->
             if (enabled(gate.key)) gate.props.forEach { (prop, value) -> out[prop] = value }
         }

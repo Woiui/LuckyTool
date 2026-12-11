@@ -171,7 +171,8 @@ object HookCameraConfig : YukiBaseHooker() {
 //                    YLog.debug("$key -> $value")
                     result = when (value) {
                         is Boolean -> if (value) "1" else "0"
-                        is Int -> value.toString()
+                        is Float -> value.toString()
+                        is Number -> value.toString()
                         else -> value
                     }
 

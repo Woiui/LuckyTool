@@ -1709,6 +1709,10 @@
     <string name="camera_unlock_professional">Pro mode</string>
     <string name="camera_unlock_movie">Movie mode</string>
     <string name="camera_unlock_tilt_shift">Tilt-shift photos</string>
+    <string name="camera_unlock_master_mode">Master mode (version unlock)</string>
+    <string name="camera_unlock_master_sat">Master mode · SAT multi-camera</string>
+    <string name="camera_unlock_master_raw">Master mode · High-res RAW</string>
+    <string name="camera_unlock_master_video">Master mode · Video</string>
     <string name="camera_unlock_street_lock">Street focus lock</string>
     <string name="camera_unlock_parameter_memory">Remember Pro parameters</string>
     <string name="camera_unlock_hasselblad_pro">Hasselblad Pro interface</string>
