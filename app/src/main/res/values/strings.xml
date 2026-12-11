@@ -1769,5 +1769,5 @@
     <string name="camera_shutter_sound_style_xpan">XPAN shutter</string>
     <string name="camera_shutter_sound_style_gr">GR shutter</string>
     <string name="camera_viewfinder_hdr">Match viewfinder HDR to Photos</string>
-    <string name="camera_viewfinder_hdr_summary">Uses the Photos HDR policy for the camera preview and always runs the HDR transform, so the viewfinder brightness matches the saved photo. Takes effect after restarting the camera</string>
+    <string name="camera_viewfinder_hdr_summary">Uses the Photos HDR policy for the camera preview so the viewfinder brightness matches the saved photo. Experimental: if the preview turns black, turn this off and restart the camera</string>
 </resources>

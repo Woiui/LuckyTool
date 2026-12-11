@@ -5,6 +5,7 @@ import com.highcapable.yukihookapi.extension.kavaref.toClassOrNull
 import com.highcapable.yukihookapi.hook.entity.YukiBaseHooker
 import com.luckyzyx.luckytool.data.CameraUnlockCatalog
 import com.luckyzyx.luckytool.hook.scopes.camera.CameraConfigUnlock
+import com.luckyzyx.luckytool.hook.scopes.camera.CameraPaletteGuard
 import com.luckyzyx.luckytool.hook.scopes.camera.CustomCameraOpenGalleryByDefault
 import com.luckyzyx.luckytool.hook.scopes.camera.CustomModelWaterMark
 import com.luckyzyx.luckytool.hook.scopes.camera.EnableCameraDebugUIOption
@@ -51,6 +52,15 @@ object HookCamera : YukiBaseHooker() {
             loadHookerSafely { loadHooker(ShutterSoundStyle(shutterStyle)) }
         }
 
+        //调色盘兜底：本机固件缺 ipusdk 调色盘类，UI 仍会 inflate 并直接解引用，
+        //不兜住会在滤镜/美颜菜单里直接闪退
+        loadHookerSafely { loadHooker(CameraPaletteGuard()) }
+
+        //取景器 HDR 与相册一致（移植自 OmniCam Opus 3.4.0），只改 EDR 类型位，不需要 DexKit
+        if (preferences(ModulePrefs).getBoolean("camera_viewfinder_hdr", false)) {
+            loadHookerSafely { loadHooker(ViewfinderHdrPatch()) }
+        }
+
         val appVer = preferences(ModulePrefs).getAppVerInfo(packageName)
         if (appVer?.versionCommit.isNullOrBlank()) return
 
@@ -59,10 +69,6 @@ object HookCamera : YukiBaseHooker() {
             ?.firstField { name = "FLAVOR_b" }?.get<String>() ?: ""
 
         DexkitUtils.create(appInfo.sourceDir) { dexKitBridge ->
-            //取景器 HDR 与相册一致（移植自 OmniCam Opus 3.4.0），需要 DexKit 定位混淆的预览类
-            if (preferences(ModulePrefs).getBoolean("camera_viewfinder_hdr", false)) {
-                loadHookerSafely { loadHooker(ViewfinderHdrPatch(dexKitBridge)) }
-            }
             //自定义机型水印
             val isRealme = brand.contains("realme", true)
             if (SDK >= A13 && isRealme.not()) loadHooker(CustomModelWaterMark(dexKitBridge))

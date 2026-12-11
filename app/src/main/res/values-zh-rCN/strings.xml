@@ -1584,5 +1584,5 @@
     <string name="camera_shutter_sound_style_xpan">XPAN 快门</string>
     <string name="camera_shutter_sound_style_gr">GR 快门</string>
     <string name="camera_viewfinder_hdr">取景器 HDR 与相册一致</string>
-    <string name="camera_viewfinder_hdr_summary">取景预览改用相册的 HDR 策略并每帧执行 HDR 变换，让取景亮度与成片一致。重启相机后生效</string>
+    <string name="camera_viewfinder_hdr_summary">取景预览改用相册的 HDR 策略，让取景亮度与成片一致。实验功能：若预览变黑请关闭本项并重启相机</string>
 </resources>
