@@ -69,7 +69,7 @@ class ViewfinderHdrPatch(private val dexKitBridge: DexKitBridge) : YukiBaseHooke
         val classes = dexKitBridge.findClass {
             matcher { usingStrings(PREVIEW_MARK) }
         }.checkDataList("ViewfinderHdr", false)
-        val className = classes.singleOrNull()?.className ?: run {
+        val className = classes.singleOrNull()?.name ?: run {
             YLog.warn("ViewfinderHdr: preview class not found (${classes.size} candidate(s))")
             return
         }
