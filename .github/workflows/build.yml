@@ -50,7 +50,7 @@ concurrency:
   cancel-in-progress: true
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -233,6 +233,32 @@ jobs:
               echo "version_code=${VERSION_CODE}" >> "$GITHUB_OUTPUT"
             fi
           done
+
+      # artifact 的下载域名（*.blob.core.windows.net）在国内常被 DNS 污染，导致拿不到产物；
+      # 这里额外把 release APK 推到一个独立的 dist 分支，本地可以直接 git fetch 取回，不依赖 artifact 下载。
+      - name: Publish APK to dist branch
+        if: success()
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_APK_PATH: ${{ steps.apk.outputs.release_path }}
+          RELEASE_APK_NAME: ${{ steps.apk.outputs.release_name }}
+        run: |
+          set -euo pipefail
+          DEST="${RUNNER_TEMP}/dist"
+          rm -rf "${DEST}"
+          mkdir -p "${DEST}"
+          cp "${RELEASE_APK_PATH}" "${DEST}/${RELEASE_APK_NAME}"
+          cp "${RELEASE_APK_PATH}" "${DEST}/latest_release.apk"
+          printf '%s\n' "${RELEASE_APK_NAME}" > "${DEST}/VERSION.txt"
+          cd "${DEST}"
+          git init -q
+          git checkout -q -b dist
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "dist: ${RELEASE_APK_NAME}"
+          git push -q --force "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" dist:dist
+          echo "已推送 dist 分支：${RELEASE_APK_NAME}"
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v7
